@@ -1,0 +1,37 @@
+name: Build HAIDER WATCH
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Tuist
+        run: brew install tuist
+
+      - name: Generate Xcode project
+        run: tuist generate --no-open
+
+      - name: Build watchOS app (unsigned)
+        run: |
+          xcodebuild \
+            -project HAIDERWatch.xcodeproj \
+            -scheme HAIDERWatch \
+            -destination 'generic/platform=watchOS' \
+            -configuration Release \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+      - name: Upload unsigned watch app
+        uses: actions/upload-artifact@v4
+        with:
+          name: HAIDER-WATCH-unsigned-app
+          path: build/DerivedData/Build/Products/Release-watchos/HAIDERWatch.app
+          if-no-files-found: error
